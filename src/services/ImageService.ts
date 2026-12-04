@@ -24,7 +24,7 @@ export class ImageService {
       const fileExt = fileName.split('.').pop();
       const filePath = `${userId}/${animalId}/${Date.now()}.${fileExt}`;
 
-      let fileToUpload: File | Blob;
+      let fileToUpload: any;
 
       // Handle base64 string
       if (typeof file === 'string') {
@@ -75,7 +75,7 @@ export class ImageService {
       const fileExt = fileName.split('.').pop();
       const filePath = `${userId}/${animalId}/${recordId}/${Date.now()}.${fileExt}`;
 
-      let fileToUpload: File | Blob;
+      let fileToUpload: any;
 
       // Handle base64 string
       if (typeof file === 'string') {
@@ -122,7 +122,7 @@ export class ImageService {
       const fileExt = fileName.split('.').pop();
       const filePath = `${userId}/${Date.now()}.${fileExt}`;
 
-      let fileToUpload: File | Blob;
+      let fileToUpload: any;
 
       // Handle base64 string
       if (typeof file === 'string') {
@@ -171,7 +171,7 @@ export class ImageService {
       const fileExt = fileName.split('.').pop();
       const filePath = `${userId}/${reportId}/${Date.now()}.${fileExt}`;
 
-      let fileToUpload: File | Blob;
+      let fileToUpload: any;
 
       // Handle base64 string
       if (typeof file === 'string') {
@@ -236,6 +236,7 @@ export class ImageService {
     filePath: string
   ): Promise<{ url: string | null; error: Error | null }> {
     try {
+      // @ts-ignore - Supabase v2.x API compatibility
       const { data, error } = await supabase.storage
         .from(bucket)
         .createSignedUrl(filePath, 60);

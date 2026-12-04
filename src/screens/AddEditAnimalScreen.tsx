@@ -47,6 +47,7 @@ export default function AddEditAnimalScreen() {
   const params = route.params as RouteParams['AddEditAnimal'] || {};
   const animalId = params.animalId;
   const { language } = useLanguage();
+  const { user } = useAuth();
   const [isEditing, setIsEditing] = useState(!!animalId);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -86,8 +87,8 @@ export default function AddEditAnimalScreen() {
           weight: '',
           health_status: data.health_status || 'healthy',
         });
-        if (data.photo_url) {
-          setImageUri(data.photo_url);
+        if (data.profile_image) {
+          setImageUri(data.profile_image);
         }
       }
     } catch (err: any) {
@@ -139,42 +140,60 @@ export default function AddEditAnimalScreen() {
     }
 
     setSaving(true);
-    let photoUrl: string | undefined = undefined;
 
     try {
-      // Upload image if selected
-      if (imageUri) {
-        setUploadingImage(true);
-        const imageResult = await ImageService.uploadImage(
-          imageUri,
-          'animal-profiles',
-          `animal-${Date.now()}`
-        );
-        if (imageResult.error) {
-          throw imageResult.error;
-        }
-        photoUrl = imageResult.data?.publicUrl;
-        setUploadingImage(false);
-      }
-
       const input: CreateAnimalInput = {
         name: formData.name.trim(),
         species: formData.species,
         breed: formData.breed.trim() || undefined,
         date_of_birth: formData.date_of_birth || undefined,
         health_status: formData.health_status,
-        photo_url: photoUrl,
       };
 
+      let targetAnimalId = animalId;
+
       if (isEditing) {
-        const { error } = await AnimalService.updateAnimal(animalId!, input);
-        if (error) {
-          throw error;
+        // Upload new image first if selected
+        if (imageUri && (imageUri.startsWith('file://') || imageUri.startsWith('content://'))) {
+          setUploadingImage(true);
+          if (user?.id) {
+            const imageResult = await ImageService.uploadAnimalProfileImage(
+              user.id,
+              animalId!,
+              imageUri,
+              `animal-${Date.now()}.jpg`
+            );
+            if (imageResult.error) throw imageResult.error;
+            if (imageResult.url) input.profile_image = imageResult.url;
+          }
+          setUploadingImage(false);
+        } else if (imageUri && imageUri.startsWith('http')) {
+          // Already a remote URL - keep it
+          input.profile_image = imageUri;
         }
+
+        const { error } = await AnimalService.updateAnimal(animalId!, input);
+        if (error) throw error;
       } else {
-        const { error } = await AnimalService.createAnimal(input);
-        if (error) {
-          throw error;
+        // Create animal first to get its ID
+        const { data: newAnimal, error: createError } = await AnimalService.createAnimal(input);
+        if (createError) throw createError;
+        targetAnimalId = newAnimal?.id;
+
+        // Upload image if selected
+        if (imageUri && targetAnimalId && user?.id) {
+          setUploadingImage(true);
+          const imageResult = await ImageService.uploadAnimalProfileImage(
+            user.id,
+            targetAnimalId,
+            imageUri,
+            `animal-${Date.now()}.jpg`
+          );
+          if (imageResult.error) throw imageResult.error;
+          if (imageResult.url) {
+            await AnimalService.updateAnimal(targetAnimalId, { profile_image: imageResult.url });
+          }
+          setUploadingImage(false);
         }
       }
 

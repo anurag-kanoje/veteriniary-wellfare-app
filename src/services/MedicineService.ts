@@ -156,7 +156,7 @@ export class MedicineService {
         return { data: null, error: error as Error };
       }
 
-      const categories = [...new Set(data.map((item: any) => item.category))];
+      const categories = [...new Set(data.map((item: any) => item.category))] as string[];
       return { data: categories, error: null };
     } catch (error) {
       return { data: null, error: error as Error };

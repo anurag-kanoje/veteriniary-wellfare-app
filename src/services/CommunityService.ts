@@ -386,6 +386,7 @@ export class CommunityService {
       // @ts-ignore - Supabase v2.x API compatibility
       const { data, error } = await supabase
         .from('likes')
+        // @ts-ignore - count option typing
         .select('*', { count: 'exact', head: true })
         .eq('post_id', postId);
 
@@ -407,6 +408,7 @@ export class CommunityService {
       // @ts-ignore - Supabase v2.x API compatibility
       const { data, error } = await supabase
         .from('comments')
+        // @ts-ignore - count option typing
         .select('*', { count: 'exact', head: true })
         .eq('post_id', postId);
 

@@ -130,22 +130,24 @@ export class HealthRecordService {
     input: UpdateHealthRecordInput
   ): Promise<{ data: HealthRecord | null; error: Error | null }> {
     try {
+      const updates: Record<string, any> = {
+        updated_at: new Date().toISOString(),
+      };
+      if (input.title !== undefined) updates.title = input.title;
+      if (input.record_type !== undefined) updates.record_type = input.record_type;
+      if (input.description !== undefined) updates.description = input.description || null;
+      if (input.veterinarian_name !== undefined) updates.veterinarian_name = input.veterinarian_name || null;
+      if (input.clinic_name !== undefined) updates.clinic_name = input.clinic_name || null;
+      if (input.cost !== undefined) updates.cost = input.cost || null;
+      if (input.medications !== undefined) updates.medications = input.medications || null;
+      if (input.notes !== undefined) updates.notes = input.notes || null;
+      if (input.record_date !== undefined) updates.record_date = input.record_date || null;
+      if (input.next_visit_date !== undefined) updates.next_visit_date = input.next_visit_date || null;
+
       // @ts-ignore - Supabase v2.x API compatibility
       const updateResult = await supabase
         .from('health_records')
-        .update({
-          title: input.title,
-          record_type: input.record_type,
-          description: input.description || null,
-          veterinarian_name: input.veterinarian_name || null,
-          clinic_name: input.clinic_name || null,
-          cost: input.cost || null,
-          medications: input.medications || null,
-          notes: input.notes || null,
-          record_date: input.record_date || null,
-          next_visit_date: input.next_visit_date || null,
-          updated_at: new Date().toISOString(),
-        })
+        .update(updates)
         .eq('id', id)
         .select()
         .single();

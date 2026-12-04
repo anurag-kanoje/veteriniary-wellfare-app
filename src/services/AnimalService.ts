@@ -31,9 +31,16 @@ export class AnimalService {
   static async getMyAnimals(): Promise<{ data: Animal[] | null; error: Error | null }> {
     try {
       // @ts-ignore - Supabase v2.x API compatibility
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user?.id) {
+        return { data: null, error: new Error('Not authenticated') };
+      }
+
+      // @ts-ignore - Supabase v2.x API compatibility
       const { data, error } = await supabase
         .from('animals')
         .select('*')
+        .eq('user_id', session.user.id)
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -76,6 +83,12 @@ export class AnimalService {
   ): Promise<{ data: Animal | null; error: Error | null }> {
     try {
       // @ts-ignore - Supabase v2.x API compatibility
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user?.id) {
+        return { data: null, error: new Error('Not authenticated') };
+      }
+
+      // @ts-ignore - Supabase v2.x API compatibility
       const insertResult = await supabase
         .from('animals')
         .insert({
@@ -85,6 +98,7 @@ export class AnimalService {
           date_of_birth: input.date_of_birth || null,
           health_status: input.health_status || 'healthy',
           profile_image: input.profile_image || null,
+          user_id: session.user.id,
         })
         .select()
         .single();
@@ -110,18 +124,20 @@ export class AnimalService {
     input: UpdateAnimalInput
   ): Promise<{ data: Animal | null; error: Error | null }> {
     try {
+      const updates: Record<string, any> = {
+        updated_at: new Date().toISOString(),
+      };
+      if (input.name !== undefined) updates.name = input.name;
+      if (input.species !== undefined) updates.species = input.species;
+      if (input.breed !== undefined) updates.breed = input.breed || null;
+      if (input.date_of_birth !== undefined) updates.date_of_birth = input.date_of_birth || null;
+      if (input.health_status !== undefined) updates.health_status = input.health_status || null;
+      if (input.profile_image !== undefined) updates.profile_image = input.profile_image || null;
+
       // @ts-ignore - Supabase v2.x API compatibility
       const updateResult = await supabase
         .from('animals')
-        .update({
-          name: input.name,
-          species: input.species,
-          breed: input.breed || null,
-          date_of_birth: input.date_of_birth || null,
-          health_status: input.health_status || null,
-          profile_image: input.profile_image || null,
-          updated_at: new Date().toISOString(),
-        })
+        .update(updates)
         .eq('id', id)
         .select()
         .single();

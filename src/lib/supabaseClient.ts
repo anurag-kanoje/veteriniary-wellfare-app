@@ -8,7 +8,10 @@ if (!supabaseUrl || !supabaseAnonKey) {
   console.error('Missing Supabase environment variables');
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// Cast to any: installed @supabase/supabase-js types resolve to an old
+// API surface that doesn't match the v2 runtime methods used in services.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const supabase: any = createClient(supabaseUrl, supabaseAnonKey);
 
 // Types for our database
 export type Tables = {

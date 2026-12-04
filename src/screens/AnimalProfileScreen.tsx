@@ -160,8 +160,8 @@ export default function AnimalProfileScreen() {
 
       <View style={styles.content}>
         {/* Profile Image */}
-        {animal.photo_url ? (
-          <Image source={{ uri: animal.photo_url }} style={styles.profileImage} />
+        {animal.profile_image ? (
+          <Image source={{ uri: animal.profile_image }} style={styles.profileImage} />
         ) : (
           <View style={styles.profileImagePlaceholder}>
             <Ionicons name="paw" size={64} color="#d1d5db" />

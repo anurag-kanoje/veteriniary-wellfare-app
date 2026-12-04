@@ -119,6 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     userData: { full_name: string; role: UserRole; phone?: string }
   ) => {
     try {
+      // @ts-ignore - Supabase v2.x API compatibility
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -240,7 +241,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      async (event: any, session: any) => {
         if (session) {
           setUser(session.user);
           setSession(session);
