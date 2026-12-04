@@ -2,6 +2,27 @@
 
 All notable changes to the Veterinary Welfare App will be documented in this file.
 
+## [2.4.0] - December 4, 2026 - REAL DATA EVERYWHERE + BUG FIXES
+
+### Added
+- **GaushalaService** - Real gaushala (cow shelter) directory service
+- **migrations/003_gaushala_directory.sql** - gaushalas table with RLS (public read, admin write)
+- **GaushalaScreen rewritten** - Real directory with search, call, directions, detail modal (was mock animal data)
+- **ProfileScreen rewritten** - Real profile data, real animals list, avatar upload, profile editing (was fake pets/stats/bio)
+
+### Fixed (critical data-layer bugs)
+- **AnimalService.createAnimal** - now sets `user_id` from session; RLS was silently rejecting all inserts
+- **AnimalService.getMyAnimals** - now filters by `user_id` explicitly
+- **AnimalService.updateAnimal** - no longer wipes `profile_image`/other fields when partially updating
+- **HealthRecordService.updateHealthRecord** - same partial-update wipe bug fixed
+- **Field name mismatch** - `photo_url` corrected to `profile_image` in 3 screens
+- **ImageService calls** - corrected to `uploadAnimalProfileImage`/`uploadUserAvatar` (returns `{ url }`)
+- **CommunityScreen** - RefreshControl now uses proper component
+- **TypeScript** - project now compiles with **zero errors** (supabase client typed as any to match v2 runtime)
+
+### Database
+- New migration `003_gaushala_directory.sql` — **user must run in Supabase SQL Editor**
+
 ## [2.3.0] - October 21, 2026 - PHASE 2 COMPLETE - ALL SCREENS USE REAL DATA
 
 ### Added
